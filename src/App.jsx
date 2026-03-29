@@ -782,8 +782,496 @@ const SUBNET_CHALLENGES = [
   { type: "E", direction: "fromBinary", binary: "11111111.11111111.11111111.00000000" },
 ];
 
+// ─── WORKBOOK PROBLEMS DATA ───────────────────────────────────────────────────
+// Extracted from Robb Jones IP Addressing & Subnetting Workbook v2.0
+
+// Type W1: Custom Subnet Mask — given constraints, find mask + subnet counts
+const WORKBOOK_W1 = [
+  { net: "192.10.10.0", needSubnets: 14, needHosts: 14, cls: "C", defMask: "255.255.255.0", custMask: "255.255.255.240", totalSubnets: 16, totalHosts: 16, usableHosts: 14, bitsBorrowed: 4 },
+  { net: "165.100.0.0", needSubnets: 1000, needHosts: 60, cls: "B", defMask: "255.255.0.0", custMask: "255.255.255.192", totalSubnets: 1024, totalHosts: 64, usableHosts: 62, bitsBorrowed: 10 },
+  { net: "195.85.8.0", needSubnets: 6, needHosts: 30, cls: "C", defMask: "255.255.255.0", custMask: "255.255.255.224", totalSubnets: 8, totalHosts: 32, usableHosts: 30, bitsBorrowed: 3 },
+  { net: "210.100.56.0", needSubnets: 6, needHosts: 30, cls: "C", defMask: "255.255.255.0", custMask: "255.255.255.224", totalSubnets: 8, totalHosts: 32, usableHosts: 30, bitsBorrowed: 3 },
+  { net: "118.0.0.0", needSubnets: 126, needHosts: 131070, cls: "A", defMask: "255.0.0.0", custMask: "255.254.0.0", totalSubnets: 128, totalHosts: 131072, usableHosts: 131070, bitsBorrowed: 7 },
+  { net: "178.100.0.0", needSubnets: 2000, needHosts: 15, cls: "B", defMask: "255.255.0.0", custMask: "255.255.255.224", totalSubnets: 2048, totalHosts: 32, usableHosts: 30, bitsBorrowed: 11 },
+  { net: "200.175.14.0", needSubnets: 3, needHosts: 45, cls: "C", defMask: "255.255.255.0", custMask: "255.255.255.192", totalSubnets: 4, totalHosts: 64, usableHosts: 62, bitsBorrowed: 2 },
+  { net: "128.77.0.0", needSubnets: 60, needHosts: 1000, cls: "B", defMask: "255.255.0.0", custMask: "255.255.252.0", totalSubnets: 64, totalHosts: 1024, usableHosts: 1022, bitsBorrowed: 6 },
+  { net: "172.59.0.0", needSubnets: 10, needHosts: null, cls: "B", defMask: "255.255.0.0", custMask: "255.255.240.0", totalSubnets: 16, totalHosts: 4096, usableHosts: 4094, bitsBorrowed: 4 },
+  { net: "172.59.0.0", needSubnets: null, needHosts: 50, cls: "B", defMask: "255.255.0.0", custMask: "255.255.255.192", totalSubnets: 1024, totalHosts: 64, usableHosts: 62, bitsBorrowed: 10 },
+  { net: "101.0.0.0", needSubnets: 250, needHosts: null, cls: "A", defMask: "255.0.0.0", custMask: "255.255.0.0", totalSubnets: 256, totalHosts: 65536, usableHosts: 65534, bitsBorrowed: 8 },
+  { net: "218.35.50.0", needSubnets: 5, needHosts: null, cls: "C", defMask: "255.255.255.0", custMask: "255.255.255.224", totalSubnets: 8, totalHosts: 32, usableHosts: 30, bitsBorrowed: 3 },
+  { net: "23.0.0.0", needSubnets: null, needHosts: 29, cls: "A", defMask: "255.0.0.0", custMask: "255.255.255.224", totalSubnets: 524288, totalHosts: 32, usableHosts: 30, bitsBorrowed: 19 },
+];
+
+// Type W2: Subnetting drill — given net+mask, answer 4 specific questions about ranges
+const WORKBOOK_W2 = [
+  {
+    net: "192.10.10.0", cidr: 28, range: 16,
+    q: [
+      { q: "What is the 4th subnet range?", a: "192.10.10.48 - 192.10.10.63" },
+      { q: "Subnet number for the 8th subnet?", a: "192.10.10.112" },
+      { q: "Broadcast address for the 13th subnet?", a: "192.10.10.207" },
+      { q: "Assignable addresses for the 9th subnet?", a: "192.10.10.129 - 192.10.10.142" },
+    ],
+  },
+  {
+    net: "165.100.0.0", cidr: 26, range: 64,
+    q: [
+      { q: "What is the 15th subnet range?", a: "165.100.3.128 - 165.100.3.191" },
+      { q: "Subnet number for the 6th subnet?", a: "165.100.1.64" },
+      { q: "Broadcast address for the 6th subnet?", a: "165.100.1.127" },
+      { q: "Assignable addresses for the 9th subnet?", a: "165.100.2.1 - 165.100.2.62" },
+    ],
+  },
+  {
+    net: "195.223.50.0", cidr: 25, range: 128,
+    q: [
+      { q: "What is the 2nd subnet range?", a: "195.223.50.128 - 195.223.50.255" },
+      { q: "Subnet number for the 2nd subnet?", a: "195.223.50.128" },
+      { q: "Broadcast address for the 1st subnet?", a: "195.223.50.127" },
+      { q: "Assignable addresses for the 1st subnet?", a: "195.223.50.1 - 195.223.50.126" },
+    ],
+  },
+  {
+    net: "190.35.0.0", cidr: 26, range: 64,
+    q: [
+      { q: "What is the 15th subnet range?", a: "190.35.3.128 - 190.35.3.191" },
+      { q: "Subnet number for the 13th subnet?", a: "190.35.3.0" },
+      { q: "Broadcast address for the 10th subnet?", a: "190.35.2.127" },
+      { q: "Assignable addresses for the 6th subnet?", a: "190.35.1.65 - 190.35.1.126" },
+    ],
+  },
+  {
+    net: "192.70.10.0", cidr: 28, range: 16,
+    q: [
+      { q: "What is the 9th subnet range?", a: "192.70.10.128 - 192.70.10.143" },
+      { q: "Subnet number for the 4th subnet?", a: "192.70.10.48" },
+      { q: "Broadcast address for the 12th subnet?", a: "192.70.10.191" },
+      { q: "Assignable addresses for the 10th subnet?", a: "192.70.10.145 - 192.70.10.158" },
+    ],
+  },
+  {
+    net: "10.0.0.0", cidr: 16, range: 65536,
+    q: [
+      { q: "What is the 11th subnet range?", a: "10.10.0.0 - 10.10.255.255" },
+      { q: "Subnet number for the 6th subnet?", a: "10.5.0.0" },
+      { q: "Broadcast address for the 2nd subnet?", a: "10.1.255.255" },
+      { q: "Assignable addresses for the 9th subnet?", a: "10.8.0.1 - 10.8.255.254" },
+    ],
+  },
+  {
+    net: "172.50.0.0", cidr: 27, range: 32,
+    q: [
+      { q: "What is the 2nd subnet range?", a: "172.50.0.32 - 172.50.0.63" },
+      { q: "Subnet number for the 10th subnet?", a: "172.50.1.32" },
+      { q: "Broadcast address for the 4th subnet?", a: "172.50.0.127" },
+      { q: "Assignable addresses for the 6th subnet?", a: "172.50.0.161 - 172.50.0.190" },
+    ],
+  },
+  {
+    net: "220.100.100.0", cidr: 30, range: 4,
+    q: [
+      { q: "What is the 5th subnet range?", a: "220.100.100.16 - 220.100.100.19" },
+      { q: "Subnet number for the 4th subnet?", a: "220.100.100.12" },
+      { q: "Broadcast address for the 13th subnet?", a: "220.100.100.51" },
+      { q: "Assignable addresses for the 12th subnet?", a: "220.100.100.45 - 220.100.100.46" },
+    ],
+  },
+  {
+    net: "135.70.0.0", cidr: 27, range: 32,
+    q: [
+      { q: "What is the 6th subnet range?", a: "135.70.160.0 - 135.70.191.255" },
+      { q: "Subnet number for the 7th subnet?", a: "135.70.192.0" },
+      { q: "Broadcast address for the 3rd subnet?", a: "135.70.95.255" },
+      { q: "Assignable addresses for the 5th subnet?", a: "135.70.128.1 - 135.70.159.254" },
+    ],
+  },
+  {
+    net: "165.200.0.0", cidr: 26, range: 64,
+    q: [
+      { q: "What is the 10th subnet range?", a: "165.200.2.64 - 165.200.2.127" },
+      { q: "Subnet number for the 11th subnet?", a: "165.200.2.128" },
+      { q: "Broadcast address for the 1023rd subnet?", a: "165.200.255.191" },
+      { q: "Assignable addresses for the 1022nd subnet?", a: "165.200.255.65 - 165.200.255.126" },
+    ],
+  },
+];
+
+// Type W3: Practical subnetting — scenario-based design with growth
+const WORKBOOK_W3 = [
+  {
+    title: "School Network Design",
+    ip: "172.16.0.0", growth: 100,
+    segments: [{ name: "Research", hosts: 60 }, { name: "Marketing", hosts: 24 }, { name: "Management", hosts: 15 }, { name: "Router A-B Serial", hosts: 2 }],
+    cls: "B", custMask: "255.255.224.0",
+    minSubnets: 4, extraSubnets: 4, totalSubnets: 8,
+    largestHosts: 60, growthHosts: 60, totalNeeded: 120,
+    ranges: ["172.16.0.0 - 172.16.31.255", "172.16.32.0 - 172.16.63.255", "172.16.64.0 - 172.16.95.255", "172.16.96.0 - 172.16.127.255"],
+  },
+  {
+    title: "Campus Topology (3 Labs)",
+    ip: "135.126.0.0", growth: 30,
+    segments: [{ name: "Tech Ed Lab", hosts: 20 }, { name: "English", hosts: 15 }, { name: "Science Lab", hosts: 10 }, { name: "Router A-B Serial", hosts: 2 }, { name: "Router A-C Serial", hosts: 2 }],
+    cls: "B", custMask: "255.255.255.224",
+    minSubnets: 5, extraSubnets: 2, totalSubnets: 7,
+    largestHosts: 20, growthHosts: 6, totalNeeded: 26,
+    ranges: ["135.126.0.0 - 135.126.0.31", "135.126.0.32 - 135.126.0.63", "135.126.0.64 - 135.126.0.95", "135.126.0.96 - 135.126.0.127", "135.126.0.128 - 135.126.0.159"],
+  },
+  {
+    title: "Corporate WAN (Min Hosts)",
+    ip: "172.16.0.0", growth: 25,
+    segments: [{ name: "Sales", hosts: 185 }, { name: "Marketing", hosts: 50 }, { name: "Administrative", hosts: 30 }, { name: "Router A-B Serial", hosts: 2 }],
+    cls: "B", custMask: "255.255.255.0",
+    minSubnets: 4, extraSubnets: 1, totalSubnets: 5,
+    largestHosts: 185, growthHosts: 47, totalNeeded: 232,
+    ranges: ["172.16.0.0 - 172.16.0.255", "172.16.1.0 - 172.16.1.255", "172.16.2.0 - 172.16.2.255", "172.16.3.0 - 172.16.3.255"],
+  },
+  {
+    title: "Multi-City WAN",
+    ip: "135.126.0.0", growth: 70,
+    segments: [{ name: "New York", hosts: 325 }, { name: "Washington D.C.", hosts: 220 }, { name: "Dallas", hosts: 150 }, { name: "Router A-B Serial", hosts: 2 }, { name: "Router A-C Serial", hosts: 2 }],
+    cls: "B", custMask: "255.255.240.0",
+    minSubnets: 5, extraSubnets: 4, totalSubnets: 9,
+    largestHosts: 325, growthHosts: 228, totalNeeded: 553,
+    ranges: ["135.126.0.0 - 135.126.15.255", "135.126.16.0 - 135.126.31.255", "135.126.32.0 - 135.126.47.255", "135.126.48.0 - 135.126.63.255", "135.126.64.0 - 135.126.79.255"],
+  },
+  {
+    title: "Classroom Router (Min Hosts)",
+    ip: "210.15.10.0", growth: 100,
+    segments: [{ name: "F0/0 (Tech Ed + Science)", hosts: 28 }, { name: "F0/1 (English + Art)", hosts: 27 }],
+    cls: "C", custMask: "255.255.255.192",
+    minSubnets: 2, extraSubnets: 2, totalSubnets: 4,
+    largestHosts: 30, growthHosts: 30, totalNeeded: 60,
+    ranges: ["210.15.10.0 - 210.15.10.63", "210.15.10.64 - 210.15.10.127"],
+  },
+];
+
+// ─── WORKBOOK ARENA COMPONENT ─────────────────────────────────────────────────
+const WorkbookArena = ({ user }) => {
+  const [mode, setMode] = useState("W1"); // W1 | W2 | W3
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [checked, setChecked] = useState(false);
+  const [score, setScore] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiProblem, setAiProblem] = useState(null);
+  const [aiError, setAiError] = useState("");
+  const [useAi, setUseAi] = useState(false);
+
+  const bankByMode = { W1: WORKBOOK_W1, W2: WORKBOOK_W2, W3: WORKBOOK_W3 };
+  const currentBank = bankByMode[mode];
+  const problem = useAi ? aiProblem : currentBank[idx % currentBank.length];
+
+  useEffect(() => { setAnswers({}); setChecked(false); setAiProblem(null); setUseAi(false); setAiError(""); }, [mode, idx]);
+
+  const generateAiProblem = async () => {
+    setAiLoading(true); setAiError(""); setUseAi(false); setAnswers({}); setChecked(false);
+    const prompts = {
+      W1: `Generate a random IP subnetting problem as JSON. Pick a random network address (Class A, B, or C), random needed subnets (2-500) and needed hosts (2-1000). Return ONLY valid JSON with these exact keys: net, needSubnets, needHosts, cls, defMask, custMask, totalSubnets, totalHosts, usableHosts, bitsBorrowed. No markdown, no explanation.`,
+      W2: `Generate a random subnet drill problem as JSON. Pick a random network and CIDR (/24-/30 for Class C, /16-/24 for Class B). Compute the range (2^(32-cidr)), then create 4 drill questions about specific subnet numbers, ranges, broadcast addresses, and assignable host ranges. Return ONLY valid JSON: { net, cidr, range, q: [{q, a}, ...] }. No markdown.`,
+      W3: `Generate a random practical subnetting scenario as JSON. Create a fictional company with 2-5 network segments (each with a name and host count 5-500). Include a growth percentage (10-150%). Return ONLY valid JSON: { title, ip, growth, segments:[{name,hosts}], cls, custMask, minSubnets, extraSubnets, totalSubnets, largestHosts, growthHosts, totalNeeded, ranges:[] }. No markdown.`,
+    };
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompts[mode] }],
+        }),
+      });
+      const data = await res.json();
+      const text = data.content?.map(b => b.text || "").join("").replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(text);
+      setAiProblem(parsed);
+      setUseAi(true);
+    } catch (e) {
+      setAiError("AI generation failed. Using workbook problem.");
+    }
+    setAiLoading(false);
+  };
+
+  const checkW1 = () => {
+    const p = problem;
+    const fields = { custMask: p.custMask, totalSubnets: String(p.totalSubnets), usableHosts: String(p.usableHosts), bitsBorrowed: String(p.bitsBorrowed) };
+    let correct = true;
+    for (const [k, v] of Object.entries(fields)) {
+      if ((answers[k] || "").trim() !== v) { correct = false; break; }
+    }
+    return { correct, fields };
+  };
+
+  const checkW2 = () => {
+    const p = problem;
+    let correct = true;
+    const fields = {};
+    p.q.forEach((q, i) => {
+      fields[`q${i}`] = q.a;
+      if ((answers[`q${i}`] || "").trim() !== q.a) correct = false;
+    });
+    return { correct, fields };
+  };
+
+  const checkW3 = () => {
+    const p = problem;
+    const fields = {
+      custMask: p.custMask, totalSubnets: String(p.totalSubnets),
+      totalNeeded: String(p.totalNeeded), firstRange: p.ranges[0],
+    };
+    let correct = true;
+    for (const [k, v] of Object.entries(fields)) {
+      if ((answers[k] || "").trim() !== v) { correct = false; break; }
+    }
+    return { correct, fields };
+  };
+
+  const handleCheck = () => {
+    const checkers = { W1: checkW1, W2: checkW2, W3: checkW3 };
+    const { correct } = checkers[mode]();
+    setChecked(true);
+    setTotal(t => t + 1);
+    if (correct) { setScore(s => s + 1); setStreak(s => s + 1); }
+    else setStreak(0);
+  };
+
+  const next = () => { setIdx(i => i + 1); };
+
+  const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+  const inputStyle = (key, correctVal) => ({
+    background: checked ? ((answers[key] || "").trim() === correctVal ? "rgba(0,255,136,0.1)" : "rgba(255,68,102,0.1)") : "rgba(255,255,255,0.04)",
+    border: `1px solid ${checked ? ((answers[key] || "").trim() === correctVal ? "var(--green)" : "var(--red)") : "var(--border)"}`,
+    color: "var(--text)", fontFamily: "var(--font-mono)", fontSize: 12, padding: "7px 10px", borderRadius: 4, width: "100%",
+  });
+
+  const renderW1 = () => {
+    if (!problem) return null;
+    const p = problem;
+    const constraint = p.needSubnets ? `Need ${p.needSubnets} subnets` : `Need ${p.needHosts} usable hosts per subnet`;
+    return (
+      <div>
+        <div style={{ background: "rgba(0,212,255,0.06)", border: "1px solid var(--cyan-dim)", borderRadius: 8, padding: 16, marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--amber)", letterSpacing: 2, marginBottom: 6 }}>CUSTOM SUBNET MASK PROBLEM</div>
+          <div style={{ fontSize: 18, color: "var(--cyan)", fontFamily: "var(--font-mono)" }}>{p.net} — {constraint}</div>
+          <div style={{ marginTop: 8, fontSize: 11, color: "var(--text-dim)" }}>
+            Address Class: <span style={{ color: "var(--amber)" }}>{p.cls}</span>
+            &nbsp;·&nbsp;Default Mask: <span style={{ color: "var(--text)" }}>{p.defMask}</span>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+          {[
+            ["Custom Subnet Mask", "custMask", p.custMask],
+            ["Bits Borrowed", "bitsBorrowed", String(p.bitsBorrowed)],
+            ["Total Subnets", "totalSubnets", String(p.totalSubnets)],
+            ["Usable Hosts / Subnet", "usableHosts", String(p.usableHosts)],
+          ].map(([label, key, correct]) => (
+            <div key={key}>
+              <div style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 4, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>{label}</div>
+              <input value={answers[key] || ""} onChange={e => setAnswers(a => ({ ...a, [key]: e.target.value }))}
+                style={inputStyle(key, correct)} disabled={checked} placeholder="your answer" />
+              {checked && (answers[key] || "").trim() !== correct && (
+                <div style={{ fontSize: 10, color: "var(--green)", marginTop: 3 }}>✓ {correct}</div>
+              )}
+            </div>
+          ))}
+        </div>
+        {checked && (
+          <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid var(--border)", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 11, lineHeight: 1.9 }}>
+            <div style={{ color: "var(--cyan)", fontFamily: "var(--font-hud)", fontSize: 9, letterSpacing: 2, marginBottom: 8 }}>SOLUTION BREAKDOWN</div>
+            <div style={{ color: "var(--text-dim)" }}>1. Address class: <span style={{ color: "var(--amber)" }}>{p.cls}</span> → Default mask: <span style={{ color: "var(--cyan)" }}>{p.defMask}</span></div>
+            {p.needSubnets && <div style={{ color: "var(--text-dim)" }}>2. Need {p.needSubnets} subnets → borrow <span style={{ color: "var(--amber)" }}>{p.bitsBorrowed}</span> bits (2^{p.bitsBorrowed} = {p.totalSubnets} subnets)</div>}
+            {p.needHosts && <div style={{ color: "var(--text-dim)" }}>2. Need {p.needHosts} hosts → leave <span style={{ color: "var(--amber)" }}>{32 - (p.cls === "C" ? 24 : p.cls === "B" ? 16 : 8) - p.bitsBorrowed}</span> host bits (2^n - 2 = {p.usableHosts})</div>}
+            <div style={{ color: "var(--text-dim)" }}>3. Custom mask: <span style={{ color: "var(--green)" }}>{p.custMask}</span></div>
+            <div style={{ color: "var(--text-dim)" }}>4. Usable hosts per subnet: 2^host_bits - 2 = <span style={{ color: "var(--green)" }}>{p.usableHosts}</span></div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderW2 = () => {
+    if (!problem) return null;
+    const p = problem;
+    return (
+      <div>
+        <div style={{ background: "rgba(0,212,255,0.06)", border: "1px solid var(--cyan-dim)", borderRadius: 8, padding: 16, marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--amber)", letterSpacing: 2, marginBottom: 6 }}>SUBNET RANGE DRILL</div>
+          <div style={{ fontSize: 18, color: "var(--cyan)", fontFamily: "var(--font-mono)" }}>{p.net} /{p.cidr}</div>
+          <div style={{ marginTop: 8, fontSize: 11, color: "var(--text-dim)" }}>
+            Range increment: <span style={{ color: "var(--amber)" }}>{p.range}</span> addresses per subnet
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 16 }}>
+          {p.q.map((item, i) => (
+            <div key={i}>
+              <div style={{ fontSize: 11, color: "var(--cyan)", marginBottom: 5, fontFamily: "var(--font-hud)", letterSpacing: 0.5 }}>Q{i + 1}: {item.q}</div>
+              <input value={answers[`q${i}`] || ""} onChange={e => setAnswers(a => ({ ...a, [`q${i}`]: e.target.value }))}
+                style={inputStyle(`q${i}`, item.a)} disabled={checked} placeholder="e.g. 192.168.1.64 - 192.168.1.127" />
+              {checked && (answers[`q${i}`] || "").trim() !== item.a && (
+                <div style={{ fontSize: 10, color: "var(--green)", marginTop: 3 }}>✓ {item.a}</div>
+              )}
+            </div>
+          ))}
+        </div>
+        {checked && (
+          <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid var(--border)", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 11, lineHeight: 1.9 }}>
+            <div style={{ color: "var(--cyan)", fontFamily: "var(--font-hud)", fontSize: 9, letterSpacing: 2, marginBottom: 8 }}>METHOD</div>
+            <div style={{ color: "var(--text-dim)" }}>Range = 2^(32-{p.cidr}) = <span style={{ color: "var(--amber)" }}>{p.range}</span> addresses per subnet</div>
+            <div style={{ color: "var(--text-dim)" }}>Subnet N starts at: base + (N-1) × {p.range}</div>
+            <div style={{ color: "var(--text-dim)" }}>First host = subnet + 1 · Last host = broadcast - 1 · Broadcast = next subnet - 1</div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderW3 = () => {
+    if (!problem) return null;
+    const p = problem;
+    return (
+      <div>
+        <div style={{ background: "rgba(0,212,255,0.06)", border: "1px solid var(--cyan-dim)", borderRadius: 8, padding: 16, marginBottom: 20 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--amber)", letterSpacing: 2, marginBottom: 6 }}>PRACTICAL SUBNETTING — {p.growth}% GROWTH</div>
+          <div style={{ fontSize: 16, color: "var(--cyan)", fontFamily: "var(--font-mono)" }}>{p.title}</div>
+          <div style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 6 }}>Base: <span style={{ color: "var(--text)" }}>{p.ip}</span></div>
+          <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {p.segments.map((s, i) => (
+              <div key={i} style={{ padding: "4px 10px", background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.4)", borderRadius: 4, fontSize: 10, color: "var(--purple)" }}>
+                {s.name}: {s.hosts} hosts
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+          {[
+            ["Custom Subnet Mask", "custMask", p.custMask],
+            ["Total Subnets Needed", "totalSubnets", String(p.totalSubnets)],
+            ["Total Addresses Needed (largest)", "totalNeeded", String(p.totalNeeded)],
+            ["First Subnet Range", "firstRange", p.ranges[0]],
+          ].map(([label, key, correct]) => (
+            <div key={key}>
+              <div style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 4, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>{label}</div>
+              <input value={answers[key] || ""} onChange={e => setAnswers(a => ({ ...a, [key]: e.target.value }))}
+                style={inputStyle(key, correct)} disabled={checked} placeholder="your answer" />
+              {checked && (answers[key] || "").trim() !== correct && (
+                <div style={{ fontSize: 10, color: "var(--green)", marginTop: 3 }}>✓ {correct}</div>
+              )}
+            </div>
+          ))}
+        </div>
+        {checked && (
+          <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid var(--border)", borderRadius: 6, padding: 12, marginBottom: 16, fontSize: 11, lineHeight: 1.9 }}>
+            <div style={{ color: "var(--cyan)", fontFamily: "var(--font-hud)", fontSize: 9, letterSpacing: 2, marginBottom: 8 }}>ALL SUBNET RANGES</div>
+            {p.ranges.map((r, i) => (
+              <div key={i} style={{ color: "var(--text-dim)" }}>
+                Subnet {i + 1} ({p.segments[i]?.name || "serial link"}): <span style={{ color: "var(--green)" }}>{r}</span>
+              </div>
+            ))}
+            <div style={{ marginTop: 8, color: "var(--text-dim)" }}>
+              Growth calc: {p.largestHosts} hosts × {p.growth}% = +{p.growthHosts} → total {p.totalNeeded} addresses needed
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderers = { W1: renderW1, W2: renderW2, W3: renderW3 };
+  const modeLabels = { W1: "MASK CALC", W2: "RANGE DRILL", W3: "PRACTICAL" };
+  const modeColors = { W1: "var(--cyan)", W2: "var(--green)", W3: "var(--purple)" };
+  const bankLen = currentBank.length;
+  const currentProblemNum = (idx % bankLen) + 1;
+
+  return (
+    <div style={{ display: "flex", gap: 16, flexDirection: "column" }}>
+      {/* Mode selector bar */}
+      <div style={{ display: "flex", gap: 0, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", alignSelf: "flex-start" }}>
+        {Object.entries(modeLabels).map(([k, label]) => (
+          <button key={k} onClick={() => { setMode(k); setIdx(0); }}
+            style={{
+              padding: "8px 20px", background: mode === k ? `rgba(${k === "W1" ? "0,212,255" : k === "W2" ? "0,255,136" : "168,85,247"},0.15)` : "transparent",
+              border: "none", borderRight: "1px solid var(--border)", color: mode === k ? modeColors[k] : "var(--text-dim)",
+              fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: "pointer",
+            }}>
+            {label}
+          </button>
+        ))}
+        <button onClick={generateAiProblem} disabled={aiLoading}
+          style={{ padding: "8px 16px", background: aiLoading ? "rgba(255,179,71,0.05)" : "rgba(255,179,71,0.1)", border: "none", color: aiLoading ? "var(--text-dim)" : "var(--amber)", fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: aiLoading ? "not-allowed" : "pointer" }}>
+          {aiLoading ? "⟳ GENERATING..." : "⚡ AI GENERATE"}
+        </button>
+      </div>
+
+      <div style={{ display: "flex", gap: 16 }}>
+        {/* Stats sidebar */}
+        <div style={{ width: 180, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 14 }}>
+            <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--cyan)", letterSpacing: 2, marginBottom: 10 }}>WORKBOOK STATS</div>
+            {[["Score", score, "var(--green)"], ["Streak", streak, "var(--amber)"], ["Accuracy", accuracy + "%", "var(--cyan)"], ["Total", total, "var(--text-dim)"]].map(([l, v, c]) => (
+              <div key={l} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                <span style={{ fontSize: 10, color: "var(--text-dim)" }}>{l}</span>
+                <span style={{ fontSize: 12, color: c, fontFamily: "var(--font-hud)" }}>{v}</span>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 14 }}>
+            <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--amber)", letterSpacing: 2, marginBottom: 8 }}>PROBLEM BANK</div>
+            <div style={{ fontSize: 10, color: "var(--text-dim)", lineHeight: 1.8 }}>
+              <div style={{ color: "var(--cyan)" }}>W1 Mask Calc: {WORKBOOK_W1.length}</div>
+              <div style={{ color: "var(--green)" }}>W2 Range Drill: {WORKBOOK_W2.length}</div>
+              <div style={{ color: "var(--purple)" }}>W3 Practical: {WORKBOOK_W3.length}</div>
+              <div style={{ marginTop: 6, borderTop: "1px solid var(--border)", paddingTop: 6, color: "var(--text-dim)" }}>
+                Problem {useAi ? "AI" : `${currentProblemNum}/${bankLen}`}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 14 }}>
+            <div style={{ fontFamily: "var(--font-hud)", fontSize: 9, color: "var(--cyan)", letterSpacing: 2, marginBottom: 8 }}>MODE GUIDE</div>
+            <div style={{ fontSize: 9, color: "var(--text-dim)", lineHeight: 1.9 }}>
+              <div><span style={{ color: "var(--cyan)" }}>W1</span> — Find custom mask, bits borrowed, subnet counts</div>
+              <div style={{ marginTop: 4 }}><span style={{ color: "var(--green)" }}>W2</span> — Identify specific subnet ranges, broadcasts, hosts</div>
+              <div style={{ marginTop: 4 }}><span style={{ color: "var(--purple)" }}>W3</span> — Full design with growth projections</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Problem area */}
+        <div style={{ flex: 1, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 20, overflowY: "auto" }}>
+          {aiError && <div style={{ marginBottom: 12, padding: "8px 12px", background: "rgba(255,68,102,0.1)", border: "1px solid var(--red)", borderRadius: 4, fontSize: 11, color: "var(--red)" }}>{aiError}</div>}
+          {useAi && <div style={{ marginBottom: 12, fontSize: 10, color: "var(--amber)", fontFamily: "var(--font-hud)", letterSpacing: 1 }}>⚡ AI-GENERATED PROBLEM</div>}
+
+          {renderers[mode]()}
+
+          <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+            {!checked ? (
+              <button onClick={handleCheck}
+                style={{ padding: "10px 24px", background: "rgba(0,212,255,0.15)", border: "1px solid var(--cyan)", color: "var(--cyan)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>
+                CHECK ANSWERS
+              </button>
+            ) : (
+              <button onClick={next}
+                style={{ padding: "10px 24px", background: "rgba(0,255,136,0.15)", border: "1px solid var(--green)", color: "var(--green)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>
+                NEXT PROBLEM →
+              </button>
+            )}
+            <button onClick={generateAiProblem} disabled={aiLoading}
+              style={{ padding: "10px 18px", background: "rgba(255,179,71,0.08)", border: "1px solid rgba(255,179,71,0.4)", color: aiLoading ? "var(--text-dim)" : "var(--amber)", borderRadius: 6, fontSize: 11, fontFamily: "var(--font-hud)", cursor: aiLoading ? "not-allowed" : "pointer" }}>
+              {aiLoading ? "..." : "⚡ NEW AI VARIANT"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ─── SUBNETTING ARENA ─────────────────────────────────────────────────────────
 const SubnettingArena = ({ user }) => {
+  const [arenaMode, setArenaMode] = useState("classic"); // classic | workbook
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState(false);
@@ -981,8 +1469,37 @@ const SubnettingArena = ({ user }) => {
   const pct = (idx % SUBNET_CHALLENGES.length) / SUBNET_CHALLENGES.length;
   const r = 28; const circ = 2 * Math.PI * r;
 
+  if (arenaMode === "workbook") {
+    return (
+      <div>
+        <div style={{ display: "flex", gap: 0, marginBottom: 16, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", width: "fit-content" }}>
+          <button onClick={() => setArenaMode("classic")}
+            style={{ padding: "9px 22px", background: "transparent", border: "none", borderRight: "1px solid var(--border)", color: "var(--text-dim)", fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: "pointer" }}>
+            ◈ CLASSIC MODE
+          </button>
+          <button onClick={() => setArenaMode("workbook")}
+            style={{ padding: "9px 22px", background: "rgba(255,179,71,0.12)", border: "none", color: "var(--amber)", fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: "pointer" }}>
+            📖 WORKBOOK ARENA
+          </button>
+        </div>
+        <WorkbookArena user={user} />
+      </div>
+    );
+  }
+
   return (
-    <div className="arena-layout" style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
+    <div>
+      <div style={{ display: "flex", gap: 0, marginBottom: 16, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", width: "fit-content" }}>
+        <button onClick={() => setArenaMode("classic")}
+          style={{ padding: "9px 22px", background: "rgba(0,212,255,0.12)", border: "none", borderRight: "1px solid var(--border)", color: "var(--cyan)", fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: "pointer" }}>
+          ◈ CLASSIC MODE
+        </button>
+        <button onClick={() => setArenaMode("workbook")}
+          style={{ padding: "9px 22px", background: "transparent", border: "none", color: "var(--text-dim)", fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1.5, cursor: "pointer" }}>
+          📖 WORKBOOK ARENA
+        </button>
+      </div>
+    <div className="arena-layout" style={{ display: "flex", gap: 16, height: "calc(100vh - 170px)", minHeight: 560 }}>
       {/* Stats sidebar */}
       <div className="arena-sidebar" style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 }}>
@@ -1028,6 +1545,7 @@ const SubnettingArena = ({ user }) => {
       <div style={{ flex: 1, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 20, overflowY: "auto" }}>
         {renderChallenge()}
       </div>
+    </div>
     </div>
   );
 };
