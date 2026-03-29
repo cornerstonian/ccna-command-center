@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "./supabase.js";
+import { ANKI_CARDS } from "./anki-cards.js";
 
 // ─── GOOGLE FONTS ────────────────────────────────────────────────────────────
 const FONTS = `@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600;700&display=swap');`;
@@ -1111,18 +1112,38 @@ const FLASHCARDS = [
   { id: 65, cat: "IPv6", front: "IPv6 NDP (Neighbor Discovery Protocol)", back: "Replaces ARP in IPv6. Uses ICMPv6 messages: Router Solicitation/Advertisement (RS/RA), Neighbor Solicitation/Advertisement (NS/NA). Stateless address autoconfiguration (SLAAC)." },
 ];
 
-const CATEGORIES = [...new Set(FLASHCARDS.map(f => f.cat))];
+const ANKI_CARDS_WITH_IDS = ANKI_CARDS.map((c, i) => ({ ...c, id: 10001 + i }));
+const ALL_CARDS = [...FLASHCARDS, ...ANKI_CARDS_WITH_IDS];
 
 const FlashcardDrills = ({ user }) => {
+  const [deckType, setDeckType] = useState("all");
   const [filter, setFilter] = useState("All");
-  const [deckOrder, setDeckOrder] = useState(() => FLASHCARDS.map(f => f.id));
+  const [deckOrder, setDeckOrder] = useState(() => ALL_CARDS.map(f => f.id));
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [ratings, setRatings] = useState(() => {
     try { return JSON.parse(localStorage.getItem("ccna_ratings") || "{}"); } catch { return {}; }
   });
 
-  const filtered = FLASHCARDS.filter(f => filter === "All" || f.cat === filter);
+  const getDeckCards = (type) => {
+    if (type === "ccna") return ALL_CARDS.filter(f => f.cat === "CCNA 200-301");
+    if (type === "itlab") return ALL_CARDS.filter(f => f.cat === "IT Lab");
+    if (type === "core") return ALL_CARDS.filter(f => f.id <= 60);
+    return ALL_CARDS;
+  };
+
+  const activeDeck = getDeckCards(deckType);
+  const activeCategories = [...new Set(activeDeck.map(f => f.cat))];
+
+  useEffect(() => {
+    const d = getDeckCards(deckType);
+    setDeckOrder(d.map(f => f.id));
+    setFilter("All");
+    setCardIdx(0);
+    setFlipped(false);
+  }, [deckType]);
+
+  const filtered = activeDeck.filter(f => filter === "All" || f.cat === filter);
   const deck = deckOrder.map(id => filtered.find(f => f.id === id)).filter(Boolean);
   const current = deck[cardIdx % Math.max(deck.length, 1)];
 
@@ -1199,8 +1220,18 @@ const FlashcardDrills = ({ user }) => {
         </div>
 
         <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 12 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", letterSpacing: 2, marginBottom: 8 }}>DECK</div>
+          {[["all", "All Cards"], ["ccna", "CCNA 200-301 v1.2"], ["itlab", "IT Lab"], ["core", "Core Drills"]].map(([val, label]) => (
+            <button key={val} onClick={() => setDeckType(val)}
+              style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center", padding: "5px 8px", marginBottom: 3, borderRadius: 3, background: val === deckType ? "rgba(168,85,247,0.12)" : "transparent", border: `1px solid ${val === deckType ? "var(--purple)" : "transparent"}`, color: val === deckType ? "var(--purple)" : "var(--text-dim)", fontSize: 10, cursor: "pointer" }}>
+              <span>{label}</span><span style={{ opacity: 0.6 }}>{getDeckCards(val).length}</span>
+            </button>
+          ))}
+        </div>
+
+        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 12 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", letterSpacing: 2, marginBottom: 8 }}>FILTER CATEGORY</div>
-          {["All", ...CATEGORIES].map(cat => (
+          {["All", ...activeCategories].map(cat => (
             <button key={cat} onClick={() => { setFilter(cat); setCardIdx(0); setFlipped(false); }}
               style={{ display: "block", width: "100%", textAlign: "left", padding: "5px 8px", marginBottom: 3, borderRadius: 3, background: cat === filter ? "rgba(0,212,255,0.1)" : "transparent", border: `1px solid ${cat === filter ? "var(--cyan)" : "transparent"}`, color: cat === filter ? "var(--cyan)" : "var(--text-dim)", fontSize: 10 }}>
               {cat}
