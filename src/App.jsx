@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { supabase } from "./supabase.js";
 
 // ─── GOOGLE FONTS ────────────────────────────────────────────────────────────
 const FONTS = `@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600;700&display=swap');`;
@@ -99,6 +100,94 @@ button { cursor: pointer; font-family: var(--font-mono); }
 .difficulty-assoc { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.4); }
 .difficulty-pro { background: rgba(255,68,102,0.15); color: var(--red); border: 1px solid rgba(255,68,102,0.4); }
 `;
+
+// ─── AUTH SCREEN ─────────────────────────────────────────────────────────────
+const AuthScreen = () => {
+  const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(""); setMessage(""); setLoading(true);
+    if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setError(error.message);
+    } else {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) setError(error.message);
+      else setMessage("Check your email to confirm your account.");
+    }
+    setLoading(false);
+  };
+
+  const inputStyle = {
+    width: "100%", padding: "10px 14px", background: "rgba(0,212,255,0.05)",
+    border: "1px solid var(--border)", borderRadius: 6, color: "var(--text)",
+    fontFamily: "var(--font-mono)", fontSize: 14,
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
+      <div style={{ width: "100%", maxWidth: 420, padding: "0 24px" }}>
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 26, color: "var(--cyan)", letterSpacing: 4 }}>
+            CCNA COMMAND CENTER
+          </div>
+          <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)", letterSpacing: 2, marginTop: 6 }}>
+            IOS EMULATOR · SUBNETTING ENGINE · FLASHCARD SYSTEM
+          </div>
+        </div>
+
+        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, padding: 32 }}>
+          <div style={{ fontFamily: "var(--font-hud)", fontSize: 12, color: "var(--cyan)", letterSpacing: 3, marginBottom: 24, textAlign: "center" }}>
+            {mode === "login" ? "AUTHENTICATE" : "CREATE ACCOUNT"}
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-hud)", letterSpacing: 1, marginBottom: 6 }}>EMAIL</div>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                style={inputStyle} placeholder="user@example.com" required />
+            </div>
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-hud)", letterSpacing: 1, marginBottom: 6 }}>PASSWORD</div>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+                style={inputStyle} placeholder="••••••••" required />
+            </div>
+
+            {error && (
+              <div style={{ marginBottom: 16, padding: "8px 12px", background: "rgba(255,68,102,0.1)", border: "1px solid var(--red)", borderRadius: 4, fontSize: 12, color: "var(--red)", fontFamily: "var(--font-mono)" }}>
+                {error}
+              </div>
+            )}
+            {message && (
+              <div style={{ marginBottom: 16, padding: "8px 12px", background: "rgba(0,255,136,0.1)", border: "1px solid var(--green)", borderRadius: 4, fontSize: 12, color: "var(--green)", fontFamily: "var(--font-mono)" }}>
+                {message}
+              </div>
+            )}
+
+            <button type="submit" disabled={loading}
+              style={{ width: "100%", padding: "11px", background: "rgba(0,212,255,0.15)", border: "1px solid var(--cyan)", color: "var(--cyan)", borderRadius: 6, fontFamily: "var(--font-hud)", fontSize: 13, letterSpacing: 2, opacity: loading ? 0.6 : 1, cursor: loading ? "not-allowed" : "pointer" }}>
+              {loading ? "..." : mode === "login" ? "LOG IN" : "SIGN UP"}
+            </button>
+          </form>
+
+          <div style={{ marginTop: 20, textAlign: "center", fontSize: 12, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+            {mode === "login" ? "No account? " : "Have an account? "}
+            <button onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setMessage(""); }}
+              style={{ background: "none", border: "none", color: "var(--cyan)", fontFamily: "var(--font-mono)", fontSize: 12, cursor: "pointer", padding: 0, textDecoration: "underline" }}>
+              {mode === "login" ? "Sign up" : "Log in"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // ─── TOPOLOGY SCENARIOS ───────────────────────────────────────────────────────
 const TOPOLOGIES = [
@@ -385,7 +474,7 @@ function validateCommand(input, steps, stepIndex) {
 }
 
 // ─── TOPOLOGY LAB COMPONENT ───────────────────────────────────────────────────
-const TopologyLab = () => {
+const TopologyLab = ({ user }) => {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [history, setHistory] = useState([{ type: "system", text: "CCNA COMMAND CENTER v2.1 — IOS TERMINAL EMULATOR\nType 'enable' to begin. Use 'show ip interface brief' anytime." }]);
@@ -431,6 +520,13 @@ const TopologyLab = () => {
       if (stepIndex + 1 >= scenario.steps.length) {
         newLines.push({ type: "success", text: "\n✓ MISSION COMPLETE — All commands verified. Network is UP!" });
         setCompleted(true);
+        if (user) {
+          supabase.from("lab_progress").insert({
+            user_id: user.id,
+            scenario_id: scenario.id,
+            commands_correct: scenario.steps.length,
+          });
+        }
       }
     } else if (validation.result === "show") {
       newLines.push({ type: "output", text: validation.output });
@@ -634,12 +730,13 @@ const SUBNET_CHALLENGES = [
 ];
 
 // ─── SUBNETTING ARENA ─────────────────────────────────────────────────────────
-const SubnettingArena = () => {
+const SubnettingArena = ({ user }) => {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
   const [total, setTotal] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
   const [timerActive, setTimerActive] = useState(false);
@@ -692,9 +789,23 @@ const SubnettingArena = () => {
       if ((answers[k] || "").trim() !== v) { allRight = false; break; }
     }
     setChecked(true);
-    setTotal(t => t + 1);
-    if (allRight) { setScore(s => s + 1); setStreak(s => s + 1); }
+    const newTotal = total + 1;
+    const newScore = allRight ? score + 1 : score;
+    const newStreak = allRight ? streak + 1 : 0;
+    const newBestStreak = Math.max(bestStreak, newStreak);
+    setTotal(newTotal);
+    if (allRight) { setScore(newScore); setStreak(newStreak); }
     else setStreak(0);
+    setBestStreak(newBestStreak);
+    if (user) {
+      supabase.from("subnet_scores").insert({
+        user_id: user.id,
+        score: newScore,
+        accuracy: Math.round((newScore / newTotal) * 100),
+        streak: newStreak,
+        best_streak: newBestStreak,
+      });
+    }
   };
 
   const nextChallenge = () => { setIdx(i => i + 1); };
@@ -950,7 +1061,7 @@ const FLASHCARDS = [
 
 const CATEGORIES = [...new Set(FLASHCARDS.map(f => f.cat))];
 
-const FlashcardDrills = () => {
+const FlashcardDrills = ({ user }) => {
   const [filter, setFilter] = useState("All");
   const [deckOrder, setDeckOrder] = useState(() => FLASHCARDS.map(f => f.id));
   const [cardIdx, setCardIdx] = useState(0);
@@ -970,6 +1081,14 @@ const FlashcardDrills = () => {
     const newRatings = { ...ratings, [current.id]: r };
     setRatings(newRatings);
     try { localStorage.setItem("ccna_ratings", JSON.stringify(newRatings)); } catch {}
+    if (user) {
+      supabase.from("flashcard_progress").insert({
+        user_id: user.id,
+        card_id: current.id,
+        rating: r,
+        last_reviewed: new Date().toISOString(),
+      });
+    }
 
     // Spaced repetition: AGAIN goes to front, EASY moves far back
     let newOrder = deckOrder.filter(id => id !== current.id);
@@ -1100,12 +1219,45 @@ const FlashcardDrills = () => {
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [mode, setMode] = useState("topology");
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const tabs = [
     { id: "topology", label: "⬡ TOPOLOGY LAB", icon: "⬡" },
     { id: "subnetting", label: "◈ SUBNETTING ARENA", icon: "◈" },
     { id: "flashcards", label: "◇ FLASHCARD DRILLS", icon: "◇" },
   ];
+
+  if (authLoading) {
+    return (
+      <>
+        <style>{FONTS}{GLOBAL_CSS}</style>
+        <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)", fontFamily: "var(--font-hud)", color: "var(--cyan)", letterSpacing: 4, fontSize: 14 }}>
+          INITIALIZING...
+        </div>
+      </>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <style>{FONTS}{GLOBAL_CSS}</style>
+        <AuthScreen />
+      </>
+    );
+  }
 
   return (
     <>
@@ -1125,6 +1277,11 @@ export default function App() {
             <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)", animation: "pulse 2s infinite" }} />
               <span style={{ fontSize: 10, color: "var(--green)", fontFamily: "var(--font-mono)" }}>SYSTEM ONLINE</span>
+              <span style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{user.email}</span>
+              <button onClick={() => supabase.auth.signOut()}
+                style={{ padding: "5px 12px", background: "rgba(255,68,102,0.1)", border: "1px solid var(--red)", color: "var(--red)", borderRadius: 4, fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1, cursor: "pointer" }}>
+                LOG OUT
+              </button>
             </div>
           </div>
           {/* Tabs */}
@@ -1141,9 +1298,9 @@ export default function App() {
 
         {/* Main content */}
         <div style={{ padding: "20px 24px" }}>
-          {mode === "topology" && <TopologyLab />}
-          {mode === "subnetting" && <SubnettingArena />}
-          {mode === "flashcards" && <FlashcardDrills />}
+          {mode === "topology" && <TopologyLab user={user} />}
+          {mode === "subnetting" && <SubnettingArena user={user} />}
+          {mode === "flashcards" && <FlashcardDrills user={user} />}
         </div>
       </div>
     </>
