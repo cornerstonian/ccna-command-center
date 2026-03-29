@@ -101,8 +101,8 @@ button { cursor: pointer; font-family: var(--font-mono); }
 .difficulty-pro { background: rgba(255,68,102,0.15); color: var(--red); border: 1px solid rgba(255,68,102,0.4); }
 `;
 
-// ─── AUTH SCREEN ─────────────────────────────────────────────────────────────
-const AuthScreen = () => {
+// ─── AUTH MODAL ───────────────────────────────────────────────────────────────
+const AuthModal = ({ onClose }) => {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -116,6 +116,7 @@ const AuthScreen = () => {
     if (mode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(error.message);
+      else onClose();
     } else {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) setError(error.message);
@@ -131,20 +132,22 @@ const AuthScreen = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
+    <div
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+    >
       <div style={{ width: "100%", maxWidth: 420, padding: "0 24px" }}>
-        <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <div style={{ fontFamily: "var(--font-hud)", fontSize: 26, color: "var(--cyan)", letterSpacing: 4 }}>
-            CCNA COMMAND CENTER
-          </div>
-          <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)", letterSpacing: 2, marginTop: 6 }}>
-            IOS EMULATOR · SUBNETTING ENGINE · FLASHCARD SYSTEM
-          </div>
-        </div>
+        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, padding: 32, position: "relative" }}>
+          <button
+            onClick={onClose}
+            style={{ position: "absolute", top: 12, right: 14, background: "none", border: "none", color: "var(--text-dim)", fontSize: 18, cursor: "pointer", lineHeight: 1 }}
+          >×</button>
 
-        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, padding: 32 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 12, color: "var(--cyan)", letterSpacing: 3, marginBottom: 24, textAlign: "center" }}>
             {mode === "login" ? "AUTHENTICATE" : "CREATE ACCOUNT"}
+          </div>
+          <div style={{ fontSize: 11, color: "var(--text-dim)", fontFamily: "var(--font-mono)", textAlign: "center", marginBottom: 20 }}>
+            Sign in to save your progress across sessions
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -1221,6 +1224,7 @@ export default function App() {
   const [mode, setMode] = useState("topology");
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -1229,6 +1233,7 @@ export default function App() {
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user) setShowAuthModal(false);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -1250,15 +1255,6 @@ export default function App() {
     );
   }
 
-  if (!user) {
-    return (
-      <>
-        <style>{FONTS}{GLOBAL_CSS}</style>
-        <AuthScreen />
-      </>
-    );
-  }
-
   return (
     <>
       <style>{FONTS}{GLOBAL_CSS}</style>
@@ -1267,7 +1263,7 @@ export default function App() {
         <div style={{ background: "linear-gradient(180deg, #0d1220 0%, #0a0e1a 100%)", borderBottom: "1px solid var(--border)", padding: "0 24px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 12, paddingBottom: 4 }}>
             <div>
-              <div style={{ fontFamily: "var(--font-hud)", fontSize: 22, color: "var(--cyan)", letterSpacing: 4, style: "glowPulse 2s infinite" }}>
+              <div style={{ fontFamily: "var(--font-hud)", fontSize: 22, color: "var(--cyan)", letterSpacing: 4 }}>
                 CCNA COMMAND CENTER
               </div>
               <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)", letterSpacing: 2 }}>
@@ -1277,11 +1273,20 @@ export default function App() {
             <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)", animation: "pulse 2s infinite" }} />
               <span style={{ fontSize: 10, color: "var(--green)", fontFamily: "var(--font-mono)" }}>SYSTEM ONLINE</span>
-              <span style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{user.email}</span>
-              <button onClick={() => supabase.auth.signOut()}
-                style={{ padding: "5px 12px", background: "rgba(255,68,102,0.1)", border: "1px solid var(--red)", color: "var(--red)", borderRadius: 4, fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1, cursor: "pointer" }}>
-                LOG OUT
-              </button>
+              {user ? (
+                <>
+                  <span style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{user.email}</span>
+                  <button onClick={() => supabase.auth.signOut()}
+                    style={{ padding: "5px 12px", background: "rgba(255,68,102,0.1)", border: "1px solid var(--red)", color: "var(--red)", borderRadius: 4, fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1, cursor: "pointer" }}>
+                    LOG OUT
+                  </button>
+                </>
+              ) : (
+                <button onClick={() => setShowAuthModal(true)}
+                  style={{ padding: "5px 14px", background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.35)", color: "var(--cyan)", borderRadius: 4, fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1, cursor: "pointer" }}>
+                  SIGN IN TO SAVE PROGRESS
+                </button>
+              )}
             </div>
           </div>
           {/* Tabs */}
@@ -1303,6 +1308,8 @@ export default function App() {
           {mode === "flashcards" && <FlashcardDrills user={user} />}
         </div>
       </div>
+
+      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </>
   );
 }
