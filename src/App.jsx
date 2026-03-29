@@ -99,6 +99,49 @@ button { cursor: pointer; font-family: var(--font-mono); }
 .difficulty-tech { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.4); }
 .difficulty-assoc { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.4); }
 .difficulty-pro { background: rgba(255,68,102,0.15); color: var(--red); border: 1px solid rgba(255,68,102,0.4); }
+
+/* ─── MOBILE RESPONSIVE (≤768px) ─────────────────────────────── */
+.lab-scenario-dropdown { display: none; }
+.tab-label-short { display: none; }
+
+@media (max-width: 768px) {
+  /* Header */
+  .header-title { font-size: 14px !important; letter-spacing: 2px !important; }
+  .header-subtitle { display: none !important; }
+  .header-right { gap: 8px !important; }
+  .system-status { display: none !important; }
+  .header-signin { padding: 4px 8px !important; font-size: 9px !important; letter-spacing: 0.3px !important; }
+  .header-tab { padding: 8px 10px !important; font-size: 10px !important; letter-spacing: 0.3px !important; }
+  .tab-label-full { display: none !important; }
+  .tab-label-short { display: inline !important; }
+  .main-content { padding: 12px !important; }
+
+  /* SubnettingArena */
+  .arena-layout { flex-direction: column !important; height: auto !important; min-height: unset !important; }
+  .arena-sidebar {
+    width: 100% !important; flex-direction: row !important; flex-wrap: wrap !important;
+  }
+  .arena-sidebar > div { flex: 1 1 calc(50% - 6px); min-width: 140px; }
+  .arena-sidebar > div:first-child { flex: 1 1 100%; }
+  .arena-input-grid { grid-template-columns: 1fr !important; }
+
+  /* TopologyLab */
+  .lab-layout { flex-direction: column !important; height: auto !important; min-height: unset !important; }
+  .lab-sidebar { width: 100% !important; }
+  .lab-scenario-list { display: none !important; }
+  .lab-scenario-dropdown { display: block !important; }
+  .lab-topology-svg { display: none !important; }
+
+  /* FlashcardDrills */
+  .drills-layout { flex-direction: column !important; height: auto !important; min-height: unset !important; }
+  .drills-sidebar { width: 100% !important; }
+  .drills-card-scene { height: 240px !important; }
+  .drills-card-face { padding: 16px 20px !important; }
+  .rating-buttons {
+    display: grid !important; grid-template-columns: 1fr 1fr !important;
+    width: 100% !important; gap: 8px !important;
+  }
+}
 `;
 
 // ─── AUTH MODAL ───────────────────────────────────────────────────────────────
@@ -584,18 +627,24 @@ const TopologyLab = ({ user }) => {
   const diffClass = scenario.difficulty === "TECHNICIAN" ? "difficulty-tech" : scenario.difficulty === "ASSOCIATE" ? "difficulty-assoc" : "difficulty-pro";
 
   return (
-    <div style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
+    <div className="lab-layout" style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
       {/* Left panel */}
-      <div style={{ width: 280, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="lab-sidebar" style={{ width: 280, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         {/* Scenario selector */}
         <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 12 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", marginBottom: 8, letterSpacing: 2 }}>SELECT SCENARIO</div>
-          {TOPOLOGIES.map((t, i) => (
-            <button key={t.id} onClick={() => setScenarioIdx(i)}
-              style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 10px", marginBottom: 4, borderRadius: 4, background: i === scenarioIdx ? "rgba(0,212,255,0.1)" : "transparent", border: `1px solid ${i === scenarioIdx ? "var(--cyan)" : "transparent"}`, color: i === scenarioIdx ? "var(--cyan)" : "var(--text-dim)", fontSize: 11 }}>
-              {t.title}
-            </button>
-          ))}
+          <select className="lab-scenario-dropdown" value={scenarioIdx} onChange={e => setScenarioIdx(Number(e.target.value))}
+            style={{ width: "100%", padding: "6px 10px", background: "var(--bg3)", border: "1px solid var(--border)", color: "var(--text)", fontFamily: "var(--font-mono)", fontSize: 11, borderRadius: 4, marginBottom: 4 }}>
+            {TOPOLOGIES.map((t, i) => <option key={t.id} value={i}>{t.title}</option>)}
+          </select>
+          <div className="lab-scenario-list">
+            {TOPOLOGIES.map((t, i) => (
+              <button key={t.id} onClick={() => setScenarioIdx(i)}
+                style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 10px", marginBottom: 4, borderRadius: 4, background: i === scenarioIdx ? "rgba(0,212,255,0.1)" : "transparent", border: `1px solid ${i === scenarioIdx ? "var(--cyan)" : "transparent"}`, color: i === scenarioIdx ? "var(--cyan)" : "var(--text-dim)", fontSize: 11 }}>
+                {t.title}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Mission brief */}
@@ -622,7 +671,7 @@ const TopologyLab = ({ user }) => {
       {/* Center: Topology + Terminal */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
         {/* Topology SVG */}
-        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 }}>
+        <div className="lab-topology-svg" style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", letterSpacing: 2, marginBottom: 8 }}>NETWORK TOPOLOGY</div>
           {scenario.renderTopology(stepIndex)}
         </div>
@@ -881,7 +930,7 @@ const SubnettingArena = ({ user }) => {
           )}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+        <div className="arena-input-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
           {fields.map(f => (
             <div key={f.key}>
               <div style={{ fontSize: 10, color: "var(--text-dim)", marginBottom: 4, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>{f.label}</div>
@@ -932,9 +981,9 @@ const SubnettingArena = ({ user }) => {
   const r = 28; const circ = 2 * Math.PI * r;
 
   return (
-    <div style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
+    <div className="arena-layout" style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
       {/* Stats sidebar */}
-      <div style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="arena-sidebar" style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", letterSpacing: 2, marginBottom: 12 }}>PERFORMANCE</div>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
@@ -1128,9 +1177,9 @@ const FlashcardDrills = ({ user }) => {
   const ringR = 40; const ringCirc = 2 * Math.PI * ringR;
 
   return (
-    <div style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
+    <div className="drills-layout" style={{ display: "flex", gap: 16, height: "calc(100vh - 120px)", minHeight: 600 }}>
       {/* Sidebar */}
-      <div style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="drills-sidebar" style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, padding: 16 }}>
           <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--cyan)", letterSpacing: 2, marginBottom: 12 }}>MASTERY</div>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
@@ -1177,16 +1226,16 @@ const FlashcardDrills = ({ user }) => {
               Card {(cardIdx % deck.length) + 1} of {deck.length} · <span style={{ color: "var(--cyan)" }}>{current.cat}</span>
             </div>
 
-            <div className="card-scene" style={{ width: "min(600px, 100%)", height: 300 }} onClick={() => setFlipped(f => !f)}>
+            <div className="card-scene drills-card-scene" style={{ width: "min(600px, 100%)", height: 300 }} onClick={() => setFlipped(f => !f)}>
               <div className={`card-inner ${flipped ? "flipped" : ""}`} style={{ width: "100%", height: "100%" }}>
                 {/* Front */}
-                <div className="card-front" style={{ background: "var(--panel)", border: "2px solid var(--cyan-dim)", borderRadius: 12, padding: 32, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", cursor: "pointer" }}>
+                <div className="card-front drills-card-face" style={{ background: "var(--panel)", border: "2px solid var(--cyan-dim)", borderRadius: 12, padding: 32, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", cursor: "pointer" }}>
                   <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--amber)", letterSpacing: 2, marginBottom: 20 }}>QUESTION</div>
                   <div style={{ fontSize: 20, color: "var(--cyan)", fontFamily: "var(--font-mono)", textAlign: "center", lineHeight: 1.5 }}>{current.front}</div>
                   <div style={{ marginTop: 24, fontSize: 10, color: "var(--text-dim)" }}>Click or press Space to reveal</div>
                 </div>
                 {/* Back */}
-                <div className="card-back" style={{ background: "var(--panel)", border: "2px solid var(--green)", borderRadius: 12, padding: 32, display: "flex", flexDirection: "column", justifyContent: "center", cursor: "pointer" }}>
+                <div className="card-back drills-card-face" style={{ background: "var(--panel)", border: "2px solid var(--green)", borderRadius: 12, padding: 32, display: "flex", flexDirection: "column", justifyContent: "center", cursor: "pointer" }}>
                   <div style={{ fontFamily: "var(--font-hud)", fontSize: 10, color: "var(--green)", letterSpacing: 2, marginBottom: 16 }}>ANSWER</div>
                   <div style={{ fontSize: 14, color: "var(--text)", fontFamily: "var(--font-mono)", lineHeight: 1.7 }}>{current.back}</div>
                 </div>
@@ -1194,7 +1243,7 @@ const FlashcardDrills = ({ user }) => {
             </div>
 
             {flipped && (
-              <div style={{ display: "flex", gap: 10, animation: "fadeIn 0.3s ease" }}>
+              <div className="rating-buttons" style={{ display: "flex", gap: 10, animation: "fadeIn 0.3s ease" }}>
                 {[["AGAIN", "1"], ["HARD", "2"], ["GOOD", "3"], ["EASY", "4"]].map(([r, k]) => (
                   <button key={r} onClick={() => rate(r)}
                     style={{ padding: "10px 20px", background: `rgba(${r === "AGAIN" ? "255,68,102" : r === "HARD" ? "255,179,71" : r === "GOOD" ? "0,212,255" : "0,255,136"},0.12)`, border: `1px solid ${ratingColor(r)}`, color: ratingColor(r), borderRadius: 6, fontSize: 12, fontFamily: "var(--font-hud)", letterSpacing: 1 }}>
@@ -1239,9 +1288,9 @@ export default function App() {
   }, []);
 
   const tabs = [
-    { id: "topology", label: "⬡ TOPOLOGY LAB", icon: "⬡" },
-    { id: "subnetting", label: "◈ SUBNETTING ARENA", icon: "◈" },
-    { id: "flashcards", label: "◇ FLASHCARD DRILLS", icon: "◇" },
+    { id: "topology", label: "⬡ TOPOLOGY LAB", shortLabel: "⬡ TOPO" },
+    { id: "subnetting", label: "◈ SUBNETTING ARENA", shortLabel: "◈ SUBNET" },
+    { id: "flashcards", label: "◇ FLASHCARD DRILLS", shortLabel: "◇ FLASH" },
   ];
 
   if (authLoading) {
@@ -1263,16 +1312,16 @@ export default function App() {
         <div style={{ background: "linear-gradient(180deg, #0d1220 0%, #0a0e1a 100%)", borderBottom: "1px solid var(--border)", padding: "0 24px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 12, paddingBottom: 4 }}>
             <div>
-              <div style={{ fontFamily: "var(--font-hud)", fontSize: 22, color: "var(--cyan)", letterSpacing: 4 }}>
+              <div className="header-title" style={{ fontFamily: "var(--font-hud)", fontSize: 22, color: "var(--cyan)", letterSpacing: 4 }}>
                 CCNA COMMAND CENTER
               </div>
-              <div style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)", letterSpacing: 2 }}>
+              <div className="header-subtitle" style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)", letterSpacing: 2 }}>
                 IOS EMULATOR · SUBNETTING ENGINE · FLASHCARD SYSTEM
               </div>
             </div>
-            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+            <div className="header-right" style={{ display: "flex", gap: 16, alignItems: "center" }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)", animation: "pulse 2s infinite" }} />
-              <span style={{ fontSize: 10, color: "var(--green)", fontFamily: "var(--font-mono)" }}>SYSTEM ONLINE</span>
+              <span className="system-status" style={{ fontSize: 10, color: "var(--green)", fontFamily: "var(--font-mono)" }}>SYSTEM ONLINE</span>
               {user ? (
                 <>
                   <span style={{ fontSize: 10, color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>{user.email}</span>
@@ -1283,6 +1332,7 @@ export default function App() {
                 </>
               ) : (
                 <button onClick={() => setShowAuthModal(true)}
+                  className="header-signin"
                   style={{ padding: "5px 14px", background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.35)", color: "var(--cyan)", borderRadius: 4, fontFamily: "var(--font-hud)", fontSize: 10, letterSpacing: 1, cursor: "pointer" }}>
                   SIGN IN TO SAVE PROGRESS
                 </button>
@@ -1293,16 +1343,17 @@ export default function App() {
           <div style={{ display: "flex", gap: 0, marginTop: 8 }}>
             {tabs.map(t => (
               <button key={t.id} onClick={() => setMode(t.id)}
-                className={mode === t.id ? "tab-active" : "tab-inactive"}
+                className={`${mode === t.id ? "tab-active" : "tab-inactive"} header-tab`}
                 style={{ padding: "10px 24px", fontSize: 12, fontFamily: "var(--font-hud)", letterSpacing: 1.5, border: "none", borderBottom: "2px solid", cursor: "pointer", transition: "all 0.2s" }}>
-                {t.label}
+                <span className="tab-label-full">{t.label}</span>
+                <span className="tab-label-short">{t.shortLabel}</span>
               </button>
             ))}
           </div>
         </div>
 
         {/* Main content */}
-        <div style={{ padding: "20px 24px" }}>
+        <div className="main-content" style={{ padding: "20px 24px" }}>
           {mode === "topology" && <TopologyLab user={user} />}
           {mode === "subnetting" && <SubnettingArena user={user} />}
           {mode === "flashcards" && <FlashcardDrills user={user} />}
